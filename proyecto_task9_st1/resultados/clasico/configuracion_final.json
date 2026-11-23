@@ -1,0 +1,18 @@
+{
+  "nombre": "Combinada + vectores pr\u00e1ctica 4, C=1",
+  "configuracion": {
+    "columna_texto": "lemas",
+    "rango_ngramas": [
+      1,
+      2
+    ],
+    "peso_caracteres": 0.0,
+    "peso_vecinos": 0.0,
+    "peso_vectores_curso": 1.0,
+    "peso_vectores_spacy": 2.0,
+    "peso_posicion": 1.0,
+    "peso_entidades": 0.0
+  },
+  "regularizacion_c": 1.0,
+  "umbral": 0.51
+}

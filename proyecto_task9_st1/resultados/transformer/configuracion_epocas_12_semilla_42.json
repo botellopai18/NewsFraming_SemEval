@@ -1,0 +1,11 @@
+{
+  "semilla": 42,
+  "epocas": 12,
+  "tasa_aprendizaje": 3e-05,
+  "tamano_lote": 16,
+  "longitud_maxima": 192,
+  "proporcion_validacion": 0.15,
+  "mejor_epoca": 7,
+  "mejor_umbral": 0.47,
+  "micro_f1_validacion": 0.3962703962703963
+}

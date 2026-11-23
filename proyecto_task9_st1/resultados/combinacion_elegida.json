@@ -1,0 +1,6 @@
+{
+  "corrida_transformer": "epocas_12_semilla_42",
+  "umbral_transformer": 0.47,
+  "peso_transformer": 0.25,
+  "umbral": 0.4
+}
