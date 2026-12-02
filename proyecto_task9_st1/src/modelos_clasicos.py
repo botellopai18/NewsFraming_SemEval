@@ -138,3 +138,46 @@ def entrenar_y_predecir(datos_entrenamiento, datos_evaluacion, configuracion, cr
     modelo = crear_modelo()
     modelo.fit(x_entrenamiento, convertir_a_matriz_binaria(datos_entrenamiento["marcos"]))
     return modelo.predict_proba(x_evaluacion)
+
+
+def etiqueta_sin_marco(datos):
+    """1 si el párrafo no tiene ningún marco (clase None del evaluador) y 0 si tiene al menos uno."""
+    return (datos["marcos"].apply(len) == 0).astype(int).to_numpy()
+
+
+def crear_clasificador_sin_marco(regularizacion_c=1.0):
+    """Regresión logística binaria que estima la probabilidad de que un párrafo no tenga marco."""
+    return LogisticRegression(C=regularizacion_c, class_weight="balanced", max_iter=3000, solver="liblinear")
+
+
+def validacion_cruzada_sin_marco(datos, configuracion, vectores_curso=None, regularizacion_c=1.0, numero_particiones=5):
+    """
+    Igual que validacion_cruzada, pero para el clasificador de None: devuelve, para cada párrafo,
+    la probabilidad de no tener marco estimada por un modelo que no vio su artículo.
+    Usa las mismas particiones por artículo que validacion_cruzada.
+    """
+    etiquetas = etiqueta_sin_marco(datos)
+    matriz_etiquetas = convertir_a_matriz_binaria(datos["marcos"])
+    probabilidades = np.zeros(len(datos))
+    particionador = GroupKFold(n_splits=numero_particiones)
+    for indices_entrenamiento, indices_validacion in particionador.split(datos, matriz_etiquetas, datos["id_documento"]):
+        datos_entrenamiento = datos.iloc[indices_entrenamiento].reset_index(drop=True)
+        datos_validacion = datos.iloc[indices_validacion].reset_index(drop=True)
+        x_entrenamiento, x_validacion = construir_caracteristicas(
+            datos_entrenamiento, datos_validacion, configuracion, vectores_curso
+        )
+        modelo = crear_clasificador_sin_marco(regularizacion_c)
+        modelo.fit(x_entrenamiento, etiquetas[indices_entrenamiento])
+        probabilidades[indices_validacion] = modelo.predict_proba(x_validacion)[:, 1]
+    return probabilidades
+
+
+def entrenar_y_predecir_sin_marco(datos_entrenamiento, datos_evaluacion, configuracion, vectores_curso=None,
+                                  regularizacion_c=1.0):
+    """Entrena el clasificador de None con todo el entrenamiento y devuelve sus probabilidades para la evaluación."""
+    x_entrenamiento, x_evaluacion = construir_caracteristicas(
+        datos_entrenamiento, datos_evaluacion, configuracion, vectores_curso
+    )
+    modelo = crear_clasificador_sin_marco(regularizacion_c)
+    modelo.fit(x_entrenamiento, etiqueta_sin_marco(datos_entrenamiento))
+    return modelo.predict_proba(x_evaluacion)[:, 1]

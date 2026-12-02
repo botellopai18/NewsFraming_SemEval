@@ -115,6 +115,52 @@ def buscar_umbrales_por_marco(probabilidades, marcos_reales, umbral_inicial, can
     return umbrales
 
 
+def suavizar_por_articulo(probabilidades, documentos, peso):
+    """
+    Mezcla la probabilidad de cada marco en un párrafo con la probabilidad promedio de ese marco
+    en todo su artículo: (1 - peso) * párrafo + peso * promedio del artículo.
+
+    Aprovecha que los marcos se repiten mucho dentro de un mismo artículo. Solo usa las probabilidades
+    predichas para los demás párrafos, nunca sus etiquetas, así que se puede aplicar a artículos nuevos.
+    """
+    if peso == 0:
+        return probabilidades
+    documentos = np.asarray(documentos)
+    promedio = np.zeros_like(probabilidades)
+    for documento in np.unique(documentos):
+        filas = documentos == documento
+        promedio[filas] = probabilidades[filas].mean(axis=0)
+    return (1 - peso) * probabilidades + peso * promedio
+
+
+def decidir_marcos(probabilidades, umbral, probabilidad_sin_marco=None, umbral_sin_marco=None):
+    """
+    Convierte probabilidades en marcos: se asigna cada marco que supera el umbral, salvo en los párrafos
+    en los que el clasificador de None está seguro de que no hay marco (probabilidad >= umbral_sin_marco).
+    """
+    prediccion = aplicar_umbrales(probabilidades, umbral)
+    if probabilidad_sin_marco is not None:
+        prediccion[np.asarray(probabilidad_sin_marco) >= umbral_sin_marco] = 0
+    return prediccion
+
+
+def buscar_umbrales_con_sin_marco(probabilidades, probabilidad_sin_marco, marcos_reales,
+                                  candidatos=None, candidatos_sin_marco=None):
+    """Busca la pareja (umbral de marcos, umbral de None) que maximiza el micro F1 oficial."""
+    if candidatos is None:
+        candidatos = np.round(np.arange(0.25, 0.70, 0.02), 2)
+    if candidatos_sin_marco is None:
+        candidatos_sin_marco = np.round(np.arange(0.40, 0.95, 0.05), 2)
+    mejor = (0.5, 1.0, -1.0)
+    for umbral in candidatos:
+        for umbral_sin_marco in candidatos_sin_marco:
+            prediccion = decidir_marcos(probabilidades, umbral, probabilidad_sin_marco, umbral_sin_marco)
+            micro_f1, _ = calcular_f1_oficial(marcos_reales, convertir_matriz_a_listas(prediccion))
+            if micro_f1 > mejor[2]:
+                mejor = (float(umbral), float(umbral_sin_marco), micro_f1)
+    return mejor
+
+
 def escribir_archivo_predicciones(datos, marcos_predichos, ruta_salida):
     """Escribe las predicciones en el formato oficial: documento, inicio, fin y marcos separados por tabuladores."""
     with open(ruta_salida, "w", encoding="utf-8") as archivo:

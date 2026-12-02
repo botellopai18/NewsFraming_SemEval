@@ -6,15 +6,28 @@ vectores de palabras (los mismos de la práctica 4) y características simples d
 """
 
 import pickle
+import re
 
 import numpy as np
-import spacy
 from scipy import sparse
+
+# Secuencias de letras en cualquier alfabeto (latino o cirílico), sin dígitos ni guiones bajos
+PATRON_PALABRA = re.compile(r"[^\W\d_]+")
 
 
 def cargar_modelo_spacy():
     """Carga el modelo pequeño de spaCy para inglés sin el analizador sintáctico, que aquí no se usa."""
+    # spaCy solo se necesita en el notebook 01; se importa aquí para que los demás notebooks no lo requieran
+    import spacy
     return spacy.load("en_core_web_sm", disable=["parser"])
+
+
+def tokenizar_con_expresion_regular(texto):
+    """
+    Tokenizador sencillo para los idiomas sin modelo de spaCy (búlgaro, portugués y ruso):
+    pasa el texto a minúsculas y conserva solo las secuencias de letras, como en el tema de expresiones regulares.
+    """
+    return " ".join(PATRON_PALABRA.findall(texto.lower()))
 
 
 def lematizar_textos(textos, modelo_spacy):

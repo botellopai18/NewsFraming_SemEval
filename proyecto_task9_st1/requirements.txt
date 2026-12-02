@@ -4,10 +4,7 @@ scipy>=1.13
 scikit-learn>=1.5
 matplotlib>=3.8
 spacy>=3.8,<3.9
-spacy-curated-transformers>=0.3
-torch>=2.2
 jupyter
 # Modelos de spaCy (se instalan desde GitHub)
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 en_core_web_lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl
-en_core_web_trf @ https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.8.0/en_core_web_trf-3.8.0-py3-none-any.whl
